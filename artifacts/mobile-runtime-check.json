@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "real_cli_ready": true,
+    "authenticated_models": true,
+    "web_status_ready": true,
+    "web_stop": true,
+    "web_start": true,
+    "new_process": true,
+    "shutdown_stopped_backend": true
+  },
+  "scope": "Windows real LiteRT-LM CLI; no model inference or Android validation"
+}

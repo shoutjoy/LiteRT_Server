@@ -1,0 +1,47 @@
+{
+  "state": "실행 중",
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "gemma-4-E2B-it.litertlm",
+        "object": "model",
+        "created": 1797173602,
+        "owned_by": "litert-lm"
+      },
+      {
+        "id": "gemma-4-E4B-it.litertlm",
+        "object": "model",
+        "created": 1797178043,
+        "owned_by": "litert-lm"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl_20261213171828073155",
+    "object": "chat.completion",
+    "created": 1797182308,
+    "model": "gemma-4-E2B-it.litertlm",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Hello"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 14,
+      "completion_tokens": 2,
+      "total_tokens": 16,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    }
+  }
+}

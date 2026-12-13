@@ -1,0 +1,7 @@
+{
+  "launcher_exit": true,
+  "packaged_gui_visible": true,
+  "duplicate_exits": true,
+  "existing_window_restored": true,
+  "unchecked_close_exits": true
+}

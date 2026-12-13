@@ -1,0 +1,66 @@
+{
+  "E2B": {
+    "image": {
+      "text": "The image shows a red square.",
+      "seconds": 13.53,
+      "usage": {
+        "prompt_tokens": 285,
+        "completion_tokens": 8,
+        "total_tokens": 293,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "followup": {
+      "text": "Red",
+      "seconds": 0.51,
+      "usage": {
+        "prompt_tokens": 316,
+        "completion_tokens": 2,
+        "total_tokens": 318,
+        "prompt_tokens_details": {
+          "cached_tokens": 293
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  },
+  "E4B": {
+    "image": {
+      "text": "The image shows a red square.",
+      "seconds": 17.53,
+      "usage": {
+        "prompt_tokens": 285,
+        "completion_tokens": 8,
+        "total_tokens": 293,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "followup": {
+      "text": "Red",
+      "seconds": 1.39,
+      "usage": {
+        "prompt_tokens": 316,
+        "completion_tokens": 2,
+        "total_tokens": 318,
+        "prompt_tokens_details": {
+          "cached_tokens": 293
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  }
+}

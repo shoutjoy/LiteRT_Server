@@ -1,0 +1,36 @@
+{
+  "features": [
+    "provider-only header",
+    "bottom quick/FAST/reasoning/search/citation/document/selection/file/image-generation controls",
+    "image paste/drop/upload and multimodal context",
+    "IndexedDB full history, import/export, pin, rename, sort, search, copy, delete",
+    "PDF and Office text extraction",
+    "exclusive Windows chat socket and remembered port"
+  ],
+  "checks": {
+    "baseline_python_tests": 28,
+    "chat_python_tests": 10,
+    "chat_node_tests": 4,
+    "desktop_smoke_checks": 15
+  },
+  "real_vision": "artifacts/chat-vision-runtime.json: CPU E2B and E4B both recognize red square and answer Red to follow-up",
+  "packaged_ui": [
+    "Uploaded vision-fixture.png from native file picker",
+    "E2B GPU stream: The color is red and the shape is a square.",
+    "Reload: image, question, answer restored from IndexedDB",
+    "Follow-up after reload: Red",
+    "Conversation rename and pin verified",
+    "Answer inserted into internal document"
+  ],
+  "external_search": {
+    "crossref": "live query returned 2 works",
+    "duckduckgo": "service returned no usable results",
+    "bing_rss": "live fallback returned results and warning; semantic relevance not validated"
+  },
+  "limitations": [
+    "External image generation and external inference servers not live-tested",
+    "PDF scans require page images; PDF text extraction tested with a generated PDF",
+    "Records remain browser-origin-specific; JSON backup/import moves across ports",
+    "Legacy managers already running were preserved; new manager avoids shared-port routing"
+  ]
+}

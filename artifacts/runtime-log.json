@@ -1,0 +1,90 @@
+[
+  [
+    "state",
+    "시작 중"
+  ],
+  [
+    "log",
+    "서버 상태: 시작 중"
+  ],
+  [
+    "log",
+    "$ C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.runtime-check\\Scripts\\litert-lm.exe serve --config C:\\Users\\USER\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{30400ed2-8fec-43f1-a869-7e0e0ce24aa0}\\Temp\\tmplq11q5k4\\engine.json --host 127.0.0.1 --port 6913 --cors-origin http://localhost:8765 --cors-origin http://127.0.0.1:8765"
+  ],
+  [
+    "log",
+    "API http://127.0.0.1:7211/v1 | 요청·출력·usage 기록 켜짐"
+  ],
+  [
+    "log",
+    "C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.runtime-check\\lib\\site-packages\\litert_lm_cli\\main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer."
+  ],
+  [
+    "log",
+    "  import litert_lm"
+  ],
+  [
+    "log",
+    "C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.runtime-check\\lib\\site-packages\\litert_lm_cli\\model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer."
+  ],
+  [
+    "log",
+    "  from litert_lm_builder import litertlm_peek"
+  ],
+  [
+    "log",
+    "WARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer."
+  ],
+  [
+    "log",
+    "Starting OpenAI-compatible API server on 127.0.0.1:6913..."
+  ],
+  [
+    "log",
+    "127.0.0.1 - - [14/Dec/2026 01:29:13] \"GET /v1/models HTTP/1.1\" 200 -"
+  ],
+  [
+    "state",
+    "실행 중"
+  ],
+  [
+    "log",
+    "서버 상태: 실행 중"
+  ],
+  [
+    "log",
+    "127.0.0.1 - - [14/Dec/2026 01:29:13] \"GET /v1/models HTTP/1.1\" 200 -"
+  ],
+  [
+    "log",
+    "127.0.0.1 - - [14/Dec/2026 01:29:13] \"GET /v1/models HTTP/1.1\" 200 -"
+  ],
+  [
+    "log",
+    "127.0.0.1 - - [14/Dec/2026 01:29:13] \"GET /v1/models HTTP/1.1\" 200 -"
+  ],
+  [
+    "log",
+    "127.0.0.1 - - [14/Dec/2026 01:29:13] \"GET /v1/models HTTP/1.1\" 200 -"
+  ],
+  [
+    "state",
+    "중지 중"
+  ],
+  [
+    "log",
+    "127.0.0.1 - - [14/Dec/2026 01:29:13] \"OPTIONS /v1/chat/completions HTTP/1.1\" 200 -"
+  ],
+  [
+    "log",
+    "서버 상태: 중지 중"
+  ],
+  [
+    "state",
+    "중지됨"
+  ],
+  [
+    "log",
+    "서버 상태: 중지됨"
+  ]
+]

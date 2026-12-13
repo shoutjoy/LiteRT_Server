@@ -1,0 +1,41 @@
+test_auth_static_and_secret_isolation (test_chat.ChatTests) ... ok
+test_document_extraction_and_public_api_allowlist (test_chat.ChatTests) ... ok
+test_invalid_endpoint (test_chat.ChatTests) ... ok
+test_json_response_and_upstream_auth_error (test_chat.ChatTests) ... ok
+test_local_and_custom_models_and_start (test_chat.ChatTests) ... ok
+test_local_image_generation_explains_capability (test_chat.ChatTests) ... ok
+test_stream_first_event_arrives_before_backend_finishes (test_chat.ChatTests) ... ok
+test_vision_and_thinking_forward_unchanged (test_chat.ChatTests) ... ok
+test_api_key_validation (test_core.CoreTests) ... ok
+test_cancel_terminates_running_job (test_core.CoreTests) ... ok
+test_cli_backend_config_and_multiple_origins (test_core.CoreTests) ... ok
+test_failed_install_stops_following_commands (test_core.CoreTests) ... ok
+test_models_use_active_key_and_endpoint (test_core.CoreTests) ... ok
+test_occupied_port_rejected (test_core.CoreTests) ... ok
+test_origins_and_invalid_settings (test_core.CoreTests) ... ok
+test_platform_mirrors (test_core.CoreTests) ... ok
+test_server_readiness_duplicate_start_stop_and_restart (test_core.CoreTests) ... ok
+test_invalid_instances_and_overflow (test_metrics.MetricsTests) ... ok
+test_processes_sum_per_engine_without_double_counting_engines (test_metrics.MetricsTests) ... ok
+test_addresses_validate_and_respect_changed_gateway_port (test_mobile.MobileTests) ... ok
+test_connection_addresses_saved_without_exposing_key_or_fetching_urls (test_mobile.MobileTests) ... ok
+test_cors_preflight_requires_exact_origin (test_mobile.MobileTests) ... ok
+test_existing_config_migrates_without_losing_key_or_custom_origins (test_mobile.MobileTests) ... ok
+test_invalid_body_and_route_rejected (test_mobile.MobileTests) ... ok
+test_key_persists_and_unsafe_config_fails (test_mobile.MobileTests) ... ok
+test_mdpro_always_allowed_on_preflight_success_and_errors (test_mobile.MobileTests) ... ok
+test_sse_first_event_delivered_before_backend_finishes (test_mobile.MobileTests) ... ok
+test_static_login_and_key_never_exposed (test_mobile.MobileTests) ... ok
+test_status_models_and_upstream_key_isolation (test_mobile.MobileTests) ... ok
+test_tunnel_url_discovery_ignores_unrelated_log_links (test_mobile.MobileTests) ... ok
+test_upstream_errors_and_concurrency_limit (test_mobile.MobileTests) ... ok
+test_api_key_blocks_get_and_post_before_forwarding (test_traffic.TrafficTests) ... ok
+test_content_capture_can_be_disabled (test_traffic.TrafficTests) ... ok
+test_correct_key_preserves_json_and_streaming (test_traffic.TrafficTests) ... ok
+test_json_forwarding_content_and_usage_persisted (test_traffic.TrafficTests) ... ok
+test_sse_stream_and_usage_logged (test_traffic.TrafficTests) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 37.482s
+
+OK

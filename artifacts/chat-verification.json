@@ -1,0 +1,13 @@
+{
+  "source": "AI_JENA_V2/aiChat/ai-chat.js and ai-chat-standalone.css",
+  "existing_tests": 28,
+  "relay_tests": 5,
+  "desktop_smoke": "artifacts/ui-smoke.json (15 checks passed)",
+  "real_cpu": "artifacts/chat-runtime.json: Gemma E2B Hello; usage 14 prompt + 2 completion",
+  "real_packaged_ui": "Computer Use observed right-side Edge app window; server start, 2 models auto-discovered, Gemma E2B streaming Hello, response complete",
+  "limits": [
+    "Other servers verified with fixture; no live external server test",
+    "Standalone browser window, not embedded Tk WebView",
+    "Latest package adds URL-fragment reload preservation and locks connection fields during generation"
+  ]
+}

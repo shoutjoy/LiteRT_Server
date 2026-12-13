@@ -1,0 +1,12 @@
+{
+  "ready": true,
+  "authenticated_models": true,
+  "missing_key": true,
+  "wrong_key": true,
+  "http://localhost:8765": true,
+  "models_list": true,
+  "http://127.0.0.1:8765": true,
+  "http://untrusted.invalid": true,
+  "preflight": true,
+  "stopped": true
+}

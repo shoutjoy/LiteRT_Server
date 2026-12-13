@@ -1,0 +1,9 @@
+.venv/
+.runtime-check/
+.uv-cache/
+__pycache__/
+build/
+dist/
+*.whl
+*.spec
+artifacts/mobile-ui-state/

@@ -1,0 +1,8 @@
+{
+  "source": "apps/windows",
+  "targets": [
+    "apps/mac",
+    "apps/linux"
+  ],
+  "sha256": "92b976b1ef64749a19515625b7758b8e75cf4b136be60aa3605abc55ff32e8af"
+}

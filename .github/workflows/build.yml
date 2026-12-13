@@ -1,0 +1,49 @@
+name: Build all desktop platforms
+on:
+  push:
+    paths: ['apps/**', 'tools/**', 'docs/**', 'tests/**', 'build.*', 'requirements*.txt', '.github/workflows/build.yml']
+  workflow_dispatch:
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Linux Tk
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - run: python -m pip install -r requirements-build.txt
+      - run: python tools/bridge.py
+      - run: python -m unittest discover -s tests -v
+      - run: python tools/build.py
+      - name: Archive Unix executables preserving permissions
+        if: runner.os != 'Windows'
+        run: tar -czf dist/native-${{ runner.os }}-${{ runner.arch }}.tar.gz -C dist ${{ runner.os == 'macOS' && 'mac' || 'linux' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiteRTLMStudio-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            dist/windows/
+            dist/*.tar.gz
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    steps:
+      - run: pacman -Syu --noconfirm python python-pip tk binutils git
+      - uses: actions/checkout@v4
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -r requirements-build.txt
+      - run: .venv/bin/python tools/bridge.py
+      - run: .venv/bin/python -m unittest discover -s tests -v
+      - run: .venv/bin/python tools/build.py
+      - run: tar -czf LiteRTLMStudio-Arch-x86_64.tar.gz -C dist linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiteRTLMStudio-Arch-x86_64
+          path: LiteRTLMStudio-Arch-x86_64.tar.gz

@@ -1,0 +1,152 @@
+217 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+217 INFO: Python: 3.10.11
+234 INFO: Platform: Windows-10-10.0.26300-SP0
+234 INFO: Python environment: C:\CusorApps\10_AI_server\LiterrtLM_server\.venv
+235 INFO: wrote C:\CusorApps\10_AI_server\LiterrtLM_server\build\LiteRTLMStudio.spec
+245 INFO: Removing temporary files and cleaning cache in C:\Users\USER\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0eda406b-d6af-4256-bbcd-3c6d05da38eb}\pyinstaller
+691 INFO: Module search paths (PYTHONPATH):
+['C:\\CusorApps\\10_AI_server\\LiterrtLM_server',
+ 'C:\\Program Files\\Python310\\python310.zip',
+ 'C:\\Program Files\\Python310\\DLLs',
+ 'C:\\Program Files\\Python310\\lib',
+ 'C:\\Program Files\\Python310',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\apps\\windows',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server']
+1130 INFO: Appending 'datas' from .spec
+1132 INFO: checking Analysis
+1132 INFO: Building Analysis because Analysis-00.toc is non existent
+1132 INFO: Looking for Python shared library...
+1132 INFO: Using Python shared library: C:\Program Files\Python310\python310.dll
+1132 INFO: Running Analysis Analysis-00.toc
+1132 INFO: Target bytecode optimization level: 0
+1133 INFO: Initializing module dependency graph...
+1134 INFO: Initializing module graph hook caches...
+1149 INFO: Analyzing modules for base_library.zip ...
+2140 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+2191 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+2864 INFO: Processing standard module hook 'hook-math.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+3324 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+3998 INFO: Caching module dependency graph...
+4024 INFO: Analyzing C:\CusorApps\10_AI_server\LiterrtLM_server\apps\windows\main.py
+4075 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4095 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+4097 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+4438 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4471 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4508 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4538 INFO: Processing standard module hook 'hook-psutil.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+4894 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4907 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4969 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+4971 INFO: SetuptoolsInfo: initializing cached setuptools info...
+5945 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+6612 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+6749 INFO: Processing standard module hook 'hook-PIL.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+6802 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+7470 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+7943 INFO: Processing standard module hook 'hook-pystray.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+8452 INFO: Processing pre-safe-import-module hook 'hook-six.moves.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8577 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8647 INFO: Analyzing hidden import 'pystray._info'
+8648 INFO: Processing module hooks (post-graph stage)...
+8863 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+8900 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+8916 INFO: Performing binary vs. data reclassification (934 entries)
+9116 INFO: Looking for ctypes DLLs
+9121 INFO: Analyzing run-time hooks ...
+9123 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9125 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9126 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9128 INFO: Including run-time hook 'pyi_rth__tkinter.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9154 INFO: Creating base_library.zip...
+9172 INFO: Looking for dynamic libraries
+9762 INFO: Extra DLL search directories (AddDllDirectory): []
+9762 INFO: Extra DLL search directories (PATH): []
+10867 INFO: Warnings written to C:\CusorApps\10_AI_server\LiterrtLM_server\build\windows\LiteRTLMStudio\warn-LiteRTLMStudio.txt
+10923 INFO: Graph cross-reference written to C:\CusorApps\10_AI_server\LiterrtLM_server\build\windows\LiteRTLMStudio\xref-LiteRTLMStudio.html
+10961 INFO: checking PYZ
+10961 INFO: Building PYZ because PYZ-00.toc is non existent
+10961 INFO: Building PYZ (ZlibArchive) C:\CusorApps\10_AI_server\LiterrtLM_server\build\windows\LiteRTLMStudio\PYZ-00.pyz
+11330 INFO: Building PYZ (ZlibArchive) C:\CusorApps\10_AI_server\LiterrtLM_server\build\windows\LiteRTLMStudio\PYZ-00.pyz completed successfully.
+11360 INFO: checking PKG
+11360 INFO: Building PKG because PKG-00.toc is non existent
+11361 INFO: Building PKG (CArchive) LiteRTLMStudio.pkg
+15544 INFO: Building PKG (CArchive) LiteRTLMStudio.pkg completed successfully.
+15557 INFO: Bootloader C:\CusorApps\10_AI_server\LiterrtLM_server\.venv\lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+15557 INFO: checking EXE
+15557 INFO: Building EXE because EXE-00.toc is non existent
+15557 INFO: Building EXE from EXE-00.toc
+15557 INFO: Copying bootloader EXE to C:\CusorApps\10_AI_server\LiterrtLM_server\build\staged\windows\LiteRTLMStudio.exe
+15687 INFO: Copying icon to EXE
+15867 INFO: Copying 0 resources to EXE
+15867 INFO: Embedding manifest in EXE
+15954 INFO: Appending PKG archive to EXE
+16037 INFO: Fixing EXE headers
+16469 INFO: Building EXE from EXE-00.toc completed successfully.
+16487 INFO: Build complete! The results are available in: C:\CusorApps\10_AI_server\LiterrtLM_server\build\staged\windows
+250 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+250 INFO: Python: 3.10.11
+270 INFO: Platform: Windows-10-10.0.26300-SP0
+270 INFO: Python environment: C:\CusorApps\10_AI_server\LiterrtLM_server\.venv
+271 INFO: wrote C:\CusorApps\10_AI_server\LiterrtLM_server\build\LiteRTLM-Launcher.spec
+282 INFO: Removing temporary files and cleaning cache in C:\Users\USER\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{0eda406b-d6af-4256-bbcd-3c6d05da38eb}\pyinstaller
+291 INFO: Module search paths (PYTHONPATH):
+['C:\\CusorApps\\10_AI_server\\LiterrtLM_server',
+ 'C:\\Program Files\\Python310\\python310.zip',
+ 'C:\\Program Files\\Python310\\DLLs',
+ 'C:\\Program Files\\Python310\\lib',
+ 'C:\\Program Files\\Python310',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages',
+ 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\tools']
+808 INFO: checking Analysis
+808 INFO: Building Analysis because Analysis-00.toc is non existent
+808 INFO: Looking for Python shared library...
+809 INFO: Using Python shared library: C:\Program Files\Python310\python310.dll
+809 INFO: Running Analysis Analysis-00.toc
+809 INFO: Target bytecode optimization level: 0
+809 INFO: Initializing module dependency graph...
+811 INFO: Initializing module graph hook caches...
+833 INFO: Analyzing modules for base_library.zip ...
+1983 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+2039 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+3293 INFO: Processing standard module hook 'hook-math.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+3487 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4369 INFO: Caching module dependency graph...
+4398 INFO: Analyzing C:\CusorApps\10_AI_server\LiterrtLM_server\tools\launcher.py
+4407 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks'
+4411 INFO: Processing module hooks (post-graph stage)...
+4416 INFO: Performing binary vs. data reclassification (1 entries)
+4417 INFO: Looking for ctypes DLLs
+4418 INFO: Analyzing run-time hooks ...
+4419 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\CusorApps\\10_AI_server\\LiterrtLM_server\\.venv\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+4422 INFO: Creating base_library.zip...
+4435 INFO: Looking for dynamic libraries
+4653 INFO: Extra DLL search directories (AddDllDirectory): []
+4654 INFO: Extra DLL search directories (PATH): []
+5144 INFO: Warnings written to C:\CusorApps\10_AI_server\LiterrtLM_server\build\launcher\LiteRTLM-Launcher\warn-LiteRTLM-Launcher.txt
+5158 INFO: Graph cross-reference written to C:\CusorApps\10_AI_server\LiterrtLM_server\build\launcher\LiteRTLM-Launcher\xref-LiteRTLM-Launcher.html
+5171 INFO: checking PYZ
+5171 INFO: Building PYZ because PYZ-00.toc is non existent
+5171 INFO: Building PYZ (ZlibArchive) C:\CusorApps\10_AI_server\LiterrtLM_server\build\launcher\LiteRTLM-Launcher\PYZ-00.pyz
+5266 INFO: Building PYZ (ZlibArchive) C:\CusorApps\10_AI_server\LiterrtLM_server\build\launcher\LiteRTLM-Launcher\PYZ-00.pyz completed successfully.
+5270 INFO: checking PKG
+5270 INFO: Building PKG because PKG-00.toc is non existent
+5270 INFO: Building PKG (CArchive) LiteRTLM-Launcher.pkg
+6612 INFO: Building PKG (CArchive) LiteRTLM-Launcher.pkg completed successfully.
+6613 INFO: Bootloader C:\CusorApps\10_AI_server\LiterrtLM_server\.venv\lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+6614 INFO: checking EXE
+6614 INFO: Building EXE because EXE-00.toc is non existent
+6614 INFO: Building EXE from EXE-00.toc
+6614 INFO: Copying bootloader EXE to C:\CusorApps\10_AI_server\LiterrtLM_server\build\staged\windows\LiteRTLM-Launcher.exe
+6729 INFO: Copying icon to EXE
+6768 INFO: Copying 0 resources to EXE
+6768 INFO: Embedding manifest in EXE
+6808 INFO: Appending PKG archive to EXE
+6910 INFO: Fixing EXE headers
+7346 INFO: Building EXE from EXE-00.toc completed successfully.
+7349 INFO: Build complete! The results are available in: C:\CusorApps\10_AI_server\LiterrtLM_server\build\staged\windows
+Existing EXE is in use; published LiteRTLMStudio-20261214-030550.exe
+Built C:\CusorApps\10_AI_server\LiterrtLM_server\dist\windows
