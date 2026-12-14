@@ -35,6 +35,9 @@ macOS/Linux의 내장 GPU·NPU 수집은 아직 지원하지 않습니다.
 
 ## 스마트폰 서버 (Android / Termux)
 
+GitHub ZIP을 받은 폰에서는 `mobile/INSTALL.html`을 먼저 여세요.
+`Install-Mobile.sh`를 Termux로 공유한 뒤 한 줄 명령으로 서버·모델 설치와 시작을 진행할 수 있습니다.
+
 스마트폰에서 LiteRT-LM을 실행하고 PC·다른 스마트폰 브라우저에서 접속하는 독립 구성은
 [`mobile/`](mobile/README.md)에 있습니다. Termux + Ubuntu CPU 실행, 접속 키 인증,
 웹 채팅·서버 제어, OpenAI 호환 API, Cloudflare Tunnel 접속을 제공합니다.

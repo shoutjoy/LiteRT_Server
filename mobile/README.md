@@ -5,6 +5,36 @@ LiteRT-LM을 실행합니다. PC와 다른 스마트폰은 브라우저 또는 O
 PC용 Tkinter·EXE 구성과 독립적인 폴더입니다. APK가 아니라 **Termux 서버 + 반응형 웹앱**입니다.
 iPhone은 접속용으로 사용할 수 있으며, 이 설치 스크립트의 서버 대상은 Android입니다.
 
+## GitHub ZIP을 받은 뒤 설치 시작
+
+1. [GitHub 소스 ZIP](https://github.com/shoutjoy/LiteRT_Server/archive/refs/heads/main.zip)을 내려받아 압축을 풉니다.
+2. `LiteRT_Server-main/mobile/INSTALL.html`을 브라우저로 엽니다. 설치 순서와 명령 복사 버튼이 있습니다.
+3. Termux를 설치하고 한 번 실행해 초기 준비를 마칩니다.
+4. 파일 관리자에서 `mobile/Install-Mobile.sh`를 **공유 → Termux**로 보내고,
+   파일 이름을 유지한 채 **OPEN DIRECTORY / 디렉터리 열기**를 선택합니다.
+5. 설치 페이지의 **설치 명령 복사**를 눌러 Termux에 한 번 붙여넣고 Enter를 누릅니다.
+
+```bash
+bash "$HOME/downloads/Install-Mobile.sh" --model e2b
+```
+
+단일 설치 파일은 모바일 앱 전체를 포함합니다. GitHub에서 파일을 추가로 받거나 GitHub 토큰을 폰에 넣지 않아도 됩니다.
+폰 안의 `~/litertlm-phone/mobile`로 앱을 준비한 뒤 Ubuntu·런타임 설치 → 모델 다운로드 → 접속 키 표시 → 서버 시작까지 진행합니다.
+Termux·Ubuntu 패키지 및 모델을 내려받는 인터넷 연결은 필요합니다.
+E4B는 `--model e4b`, 모델을 나중에 설치하려면 `--model skip`, 설치만 하려면 `--no-start`를 사용합니다.
+기존 서버가 실행 중이라면 Ctrl+C로 종료한 뒤 업데이트하세요.
+
+ZIP 열기만으로 Termux 명령을 자동 실행할 수는 없습니다. 파일 공유는 설치 파일을 저장하고 터미널을 여는 동작이며,
+실제 설치 시작은 위 명령의 사용자 실행이 필요합니다. 기기마다 메뉴 이름·HTML 열기 방식이 다를 수 있습니다.
+`INSTALL.html`을 열 수 없더라도 위 파일 공유와 한 줄 명령으로 설치할 수 있습니다.
+다음부터는 아래 명령으로 서버만 다시 실행합니다.
+
+```bash
+bash "$HOME/litertlm-phone/mobile/mobile.sh" start
+```
+
+전체 소스 폴더를 이미 Termux 홈으로 옮겼다면 해당 `mobile` 폴더에서 `bash install.sh`도 가능합니다.
+
 ## 빠른 연결 — AI Jena · Wi-Fi · Tailscale
 
 `https://mdproviewer.vercel.app`은 **항상 허용되는 기본 출처**입니다.
@@ -78,6 +108,8 @@ mobile/
   dist/
     LiteRTLM-Mobile.zip
     LiteRTLM-Mobile.zip.sha256
+    Install-Mobile.sh
+    Install-Mobile.sh.sha256
 ```
 
 배포 ZIP에도 빌드 스크립트를 포함하여 압축을 푼 `mobile` 폴더에서 다시 빌드할 수 있습니다.
@@ -103,12 +135,11 @@ cd ~/litertlm-phone/mobile
 bash mobile.sh setup
 ```
 
-**GitHub 방법:** 저장소를 GitHub에 업로드한 뒤 실제 저장소 주소로 바꾸어 실행합니다.
-이 작업 폴더에는 `.git`과 원격 저장소가 없어 업로드 주소를 임의로 지정하지 않았습니다.
+**GitHub 소스 실행 방법:** 위의 ZIP 설치 흐름 대신 직접 clone할 수도 있습니다.
 
 ```bash
 pkg install -y git
-git clone https://github.com/OWNER/REPOSITORY.git ~/litertlm-studio
+git clone https://github.com/shoutjoy/LiteRT_Server.git ~/litertlm-studio
 cd ~/litertlm-studio/mobile
 bash mobile.sh setup
 ```
