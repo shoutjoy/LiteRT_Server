@@ -156,6 +156,20 @@ class MobileTests(unittest.TestCase):
         self.assertEqual(upgraded["origins"], [mobile.MDPRO_ORIGIN, "https://client.example.com"])
         self.assertIn(mobile.MDPRO_ORIGIN, json.loads((path / "settings.json").read_text())["origins"])
 
+    def test_diagnostics_distinguish_cors_auth_and_runtime_without_key_leak(self):
+        config = dict(self.config, port=self.server.server_port)
+        report = mobile.diagnose(config)
+        self.assertTrue(report["cors_ok"])
+        self.assertTrue(report["gateway_ok"])
+        self.assertTrue(report["runtime_ready"])
+        self.assertEqual(report["checks"]["models"]["model_count"], 1)
+        self.assertNotIn(config["api_key"], json.dumps(report))
+        report = mobile.diagnose(dict(config, api_key="incorrect-test-key-never-printed"))
+        self.assertTrue(report["cors_ok"])
+        self.assertFalse(report["gateway_ok"])
+        self.assertEqual(report["checks"]["models"]["http_status"], 401)
+        self.assertNotIn("incorrect-test-key-never-printed", json.dumps(report))
+
     def test_connection_addresses_saved_without_exposing_key_or_fetching_urls(self):
         self.assertEqual(self.request("/api/network", auth=False)[0], 401)
         with patch.object(mobile, "discover_addresses", return_value=[("wifi", "192.168.43.1")]):

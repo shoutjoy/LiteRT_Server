@@ -41,6 +41,9 @@ case "$ACTION" in
   key)
     need_termux; need_install; app_python --show-key
     ;;
+  check)
+    need_termux; need_install; app_python --diagnose
+    ;;
   links)
     need_termux; need_install; app_python --connections
     ;;
@@ -120,6 +123,7 @@ bash mobile.sh model e2b             Gemma 4 E2B 다운로드·등록 (e4b도 �
 bash mobile.sh import FILE NAME      로컬 .litertlm 파일 등록
 bash mobile.sh models                등록 모델 조회
 bash mobile.sh key                   PC·스마트폰용 접속 키 확인
+bash mobile.sh check                 실행 중 서버의 CORS·인증·모델·준비 상태 진단
 bash mobile.sh links                 Wi-Fi/Tailscale/HTTPS 접속 주소 확인
 bash mobile.sh wifi IP               Wi-Fi/핫스팟 IP 등록
 bash mobile.sh tailscale [IP]        Tailscale 간편 설정 안내·주소 등록

@@ -47,6 +47,50 @@ def allowed_origins(config):
     return list(dict.fromkeys([MDPRO_ORIGIN] + config.get("origins", [])))
 
 
+def diagnose(config):
+    """Probe the running gateway, using the saved key without printing it."""
+    results = {"base_url": f"http://127.0.0.1:{config['port']}/v1", "origin": MDPRO_ORIGIN, "checks": {}}
+    probes = [("models_preflight", "OPTIONS", "/v1/models"),
+              ("chat_preflight", "OPTIONS", "/v1/chat/completions"),
+              ("models", "GET", "/v1/models"), ("runtime", "GET", "/api/status")]
+    for name, method, path in probes:
+        connection = http.client.HTTPConnection("127.0.0.1", config["port"], timeout=8)
+        headers = {"Origin": MDPRO_ORIGIN}
+        if method == "OPTIONS":
+            headers.update({"Access-Control-Request-Method": "GET" if name == "models_preflight" else "POST",
+                            "Access-Control-Request-Headers": "authorization, content-type"})
+        else:
+            headers["Authorization"] = "Bearer " + config["api_key"]
+        try:
+            connection.request(method, path, headers=headers)
+            response = connection.getresponse()
+            entry = {"http_status": response.status,
+                     "mdpro_cors": response.getheader("Access-Control-Allow-Origin") == MDPRO_ORIGIN}
+            raw = response.read(MAX_BODY)
+            if name in ("models", "runtime") and response.status == 200:
+                data = json.loads(raw)
+                if not isinstance(data, dict):
+                    raise ValueError("Expected a JSON object")
+                if name == "models":
+                    if not isinstance(data.get("data"), list):
+                        raise ValueError("Expected a model list")
+                    entry["model_count"] = len(data.get("data", []))
+                else:
+                    entry["state"] = data.get("state")
+                    entry["runtime_error"] = data.get("error")
+            results["checks"][name] = entry
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            # Exception messages can contain header values; report the type only.
+            results["checks"][name] = {"error_type": type(error).__name__}
+        finally:
+            connection.close()
+    results["cors_ok"] = all(entry.get("mdpro_cors") for entry in results["checks"].values())
+    results["gateway_ok"] = all(200 <= entry.get("http_status", 0) < 300 for entry in results["checks"].values())
+    results["runtime_ready"] = results["checks"]["runtime"].get("state") == "ready"
+    results["browser_note"] = "모든 검사가 정상인데 MDpro만 실패하면 브라우저의 로컬 네트워크 권한과 MDpro에 저장한 API Key를 확인하세요."
+    return results
+
+
 def normalize_address(kind, value, port):
     if kind not in ("wifi", "tailscale", "public") or not isinstance(value, str):
         raise ValueError("지원 주소 종류: wifi, tailscale, public")
@@ -444,8 +488,13 @@ def main():
     parser.add_argument("--connections", action="store_true", help="Show connection addresses locally")
     parser.add_argument("--set-address", nargs=2, metavar=("KIND", "ADDRESS"), help="Save wifi, tailscale, or public URL")
     parser.add_argument("--print-port", action="store_true", help="Print the configured gateway port")
+    parser.add_argument("--diagnose", action="store_true", help="Check live CORS, authentication, models and runtime; never prints the key")
     args = parser.parse_args()
     config = load_config(args.data_dir)
+    if args.diagnose:
+        report = diagnose(config)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        raise SystemExit(0 if report["cors_ok"] and report["gateway_ok"] and report["runtime_ready"] else 1)
     if args.show_key:
         print(config["api_key"])
         return
@@ -470,6 +519,7 @@ def main():
             except (OSError, ValueError) as error:
                 runtime.error = str(error)
         print(f"Web: http://127.0.0.1:{config['port']} | LAN: http://<phone-WiFi-IP>:{config['port']}", flush=True)
+        print(f"CORS 자동 허용: {MDPRO_ORIGIN} | 진단: bash mobile.sh check", flush=True)
         print("접속 키: bash mobile.sh key | 종료: Ctrl+C", flush=True)
         def shutdown_signal(*_):
             raise KeyboardInterrupt
