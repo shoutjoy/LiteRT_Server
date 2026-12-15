@@ -6,6 +6,8 @@ import importlib.util
 import json
 from pathlib import Path
 import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -77,6 +79,7 @@ class MobileTests(unittest.TestCase):
         self.config["upstream_port"] = backend.server_port
         self.config["origins"] = ["https://client.example.com"]
         self.runtime = mobile.Runtime(self.config, Path(self.directory.name), external=True)
+        self.runtime.registry = Path(self.directory.name) / "registry"
         self.addCleanup(self.runtime.close)
         self.server = self.contexts.enter_context(serving(mobile.Server(("127.0.0.1", 0), self.runtime)))
 
@@ -204,6 +207,57 @@ class MobileTests(unittest.TestCase):
         spec.loader.exec_module(tunnel)
         self.assertEqual(tunnel.find_tunnel_url("| https://phone-abc.trycloudflare.com |"), "https://phone-abc.trycloudflare.com")
         self.assertIsNone(tunnel.find_tunnel_url("https://developers.cloudflare.com/tunnel/"))
+
+    def test_web_download_is_authenticated_async_single_job_and_registers_model(self):
+        self.assertEqual(self.request("/api/downloads", auth=False)[0], 401)
+        self.assertEqual(self.request("/api/downloads", "POST", '{"model":"e2b"}', auth=False)[0], 401)
+        for payload in ({"model": "other"}, {"model": ["e2b"]}, {"model": "e2b", "hf_token": "bad token"}):
+            self.assertEqual(self.request("/api/downloads", "POST", json.dumps(payload))[0], 400)
+        target = self.runtime.model_file("e2b")
+        code = ("import os,time; from pathlib import Path; print(os.environ['HF_TOKEN'],flush=True); time.sleep(.5); "
+                f"p=Path({str(target)!r}); p.parent.mkdir(parents=True); p.write_bytes(b'test-model')")
+        original = subprocess.Popen
+        launched = []
+        def launch(command, **kwargs):
+            launched.append(command)
+            return original([sys.executable, "-u", "-c", code], **kwargs)
+        with patch.object(mobile, "cli_executable", return_value="litert-lm"), patch.object(mobile.subprocess, "Popen", side_effect=launch):
+            status, _, body = self.request("/api/downloads", "POST", '{"model":"e2b","hf_token":"hf_testsecret"}')
+            self.assertEqual(status, 202)
+            self.assertEqual(json.loads(body)["job"]["state"], "downloading")
+            self.assertEqual(self.request("/api/downloads", "POST", '{"model":"e4b"}')[0], 409)
+            self.assertEqual(self.request("/", auth=False)[0], 200)
+            self.runtime.download_thread.join(timeout=8)
+        data = json.loads(self.request("/api/downloads")[2])
+        self.assertEqual(data["job"]["state"], "completed")
+        self.assertTrue(data["models"][0]["installed"])
+        self.assertIn("[숨김]", "\n".join(data["job"]["logs"]))
+        self.assertNotIn("hf_testsecret", json.dumps(data))
+        self.assertNotIn("hf_testsecret", (Path(self.directory.name) / "settings.json").read_text())
+        self.assertEqual(launched[0], ["litert-lm", "import", "--from-huggingface-repo=litert-community/gemma-4-E2B-it-litert-lm", "gemma-4-E2B-it.litertlm", "gemma4-e2b"])
+        with patch.object(mobile.subprocess, "Popen") as create:
+            self.assertEqual(self.request("/api/downloads", "POST", '{"model":"e2b"}')[0], 202)
+            self.assertEqual(self.runtime.download_job["state"], "completed")
+            create.assert_not_called()
+
+    def test_web_download_reports_failure_and_cancel_stops_child(self):
+        original = subprocess.Popen
+        with patch.object(mobile, "cli_executable", return_value="litert-lm"), patch.object(mobile.subprocess, "Popen", side_effect=lambda *args, **kwargs: original([sys.executable, "-u", "-c", "print('HTTP 403: gated model'); raise SystemExit(3)"], **kwargs)):
+            self.request("/api/downloads", "POST", '{"model":"e4b"}')
+            self.runtime.download_thread.join(timeout=8)
+        result = self.runtime.downloads()["job"]
+        self.assertEqual(result["state"], "failed")
+        self.assertIn("403", "\n".join(result["logs"]))
+        self.assertIsNotNone(result["error"])
+        with patch.object(mobile, "cli_executable", return_value="litert-lm"), patch.object(mobile.subprocess, "Popen", side_effect=lambda *args, **kwargs: original([sys.executable, "-u", "-c", "import time; print('downloading',flush=True); time.sleep(60)"], **kwargs)):
+            self.request("/api/downloads", "POST", '{"model":"e2b"}')
+            with self.runtime.lock:
+                process = self.runtime.download_proc
+            self.assertEqual(self.request("/api/downloads/cancel", "POST", "{}")[0], 200)
+            self.runtime.download_thread.join(timeout=8)
+            self.assertEqual(self.runtime.downloads()["job"]["state"], "cancelled")
+            if process:
+                self.assertIsNotNone(process.poll())
 
     def test_invalid_body_and_route_rejected(self):
         for body in ("{", "[]", '{"messages":"wrong"}'):

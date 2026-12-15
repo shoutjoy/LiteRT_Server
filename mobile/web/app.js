@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 let key = '', history = [], pending = false, generation = 0;
+let downloadPolling = false, downloadSubmitting = false, completedDownload = '';
 function notice(message) { $('notice').textContent = message; }
 async function api(path, body, auth = key) {
   const response = await fetch(path, {method: body === undefined ? 'GET' : 'POST',
@@ -40,7 +41,7 @@ $('connect').onsubmit = async event => {
   try {
     const data = await api('/api/status'); renderStatus(data);
     $('key').value = ''; $('login').hidden = true; $('console').hidden = false;
-    notice('연결되었습니다.'); await refreshNetwork(); await refresh();
+    notice('연결되었습니다.'); await refreshDownloads(); await refreshNetwork(); await refresh();
   } catch (error) { notice(error.message); }
 };
 async function copyValue(value) {
@@ -93,9 +94,62 @@ $('network-settings').onsubmit = async event => {
   } catch (error) { notice(error.message); }
 };
 $('copy-key').onclick = () => copyValue(key);
+function renderDownloads(data) {
+  const active = ['downloading', 'cancelling'].includes(data.job.state);
+  for (const item of data.models) {
+    let row = [...$('download-models').children].find(element => element.dataset.size === item.size);
+    if (!row) {
+      row = document.createElement('div'); row.className = 'row spread download-row'; row.dataset.size = item.size;
+      const label = document.createElement('span'), button = document.createElement('button'); button.type = 'button';
+      button.onclick = () => startDownload(item.size); row.append(label, button); $('download-models').append(row);
+    }
+    const label = row.querySelector('span'), button = row.querySelector('button');
+    label.textContent = `Gemma 4 ${item.size.toUpperCase()} · ${item.installed ? '설치됨' : '미설치'}`;
+    button.textContent = item.installed ? '설치 완료' : `${item.size.toUpperCase()} 다운로드`;
+    button.disabled = active || item.installed || downloadSubmitting;
+  }
+  $('disk-space').textContent = `남은 저장 공간: ${(data.free_bytes / 1024 ** 3).toFixed(1)} GiB · 모델 파일 외 임시 다운로드 공간도 필요합니다.`;
+  $('download-progress').hidden = !active;
+  $('download-cancel').disabled = !active || data.job.state === 'cancelling';
+  const names = {idle: '다운로드 대기', downloading: '다운로드·등록 중', cancelling: '취소 중', cancelled: '다운로드 취소됨', completed: '모델 설치 완료', failed: '다운로드 실패'};
+  $('download-state').textContent = (data.job.model ? data.job.model.toUpperCase() + ' · ' : '') + names[data.job.state] + (data.job.error ? ' · ' + data.job.error : '');
+  $('download-logs').textContent = data.job.logs.join('\n');
+  if (data.job.state === 'completed' && data.job.id !== completedDownload) {
+    completedDownload = data.job.id;
+    if (!pending) refresh().catch(error => notice(error.message));
+  }
+}
+async function refreshDownloads() {
+  if (downloadPolling) return;
+  downloadPolling = true;
+  const current = generation;
+  try {
+    const data = await api('/api/downloads');
+    if (current === generation && key) renderDownloads(data);
+  } finally { downloadPolling = false; }
+}
+async function startDownload(size) {
+  if (downloadSubmitting) return;
+  downloadSubmitting = true;
+  const current = generation, token = $('hf-token').value.trim();
+  $('hf-token').value = '';
+  $('download-models').querySelectorAll('button').forEach(button => {button.disabled = true;});
+  try {
+    const data = await api('/api/downloads', {model: size, hf_token: token});
+    if (current === generation && key) renderDownloads(data);
+  } catch (error) { if (current === generation) notice(error.message); }
+  finally { downloadSubmitting = false; if (key) refreshDownloads().catch(error => notice(error.message)); }
+}
+$('download-cancel').onclick = async () => {
+  const current = generation;
+  try { const data = await api('/api/downloads/cancel', {}); if (current === generation && key) renderDownloads(data); }
+  catch (error) { notice(error.message); }
+};
+setInterval(() => {if (key && !$('console').hidden) refreshDownloads().catch(error => notice(error.message));}, 2000);
 $('logout').onclick = () => {
   generation++; key = ''; history = []; $('messages').replaceChildren();
   $('addresses').replaceChildren(); $('copy-output').value = ''; $('copy-output').hidden = true;
+  $('hf-token').value = ''; $('download-logs').textContent = ''; completedDownload = '';
   $('console').hidden = true; $('login').hidden = false;
   $('state').textContent = '연결 전'; $('state').dataset.ready = false; notice('연결을 해제했습니다.');
 };

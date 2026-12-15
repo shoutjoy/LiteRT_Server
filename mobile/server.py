@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import hmac
 import http.client
 import ipaddress
@@ -29,6 +30,40 @@ MAX_BODY = 4 * 1024 * 1024
 MDPRO_ORIGIN = "https://mdproviewer.vercel.app"
 TAILNET = ipaddress.ip_network("100.64.0.0/10")
 LAN_NETWORKS = tuple(ipaddress.ip_network(value) for value in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+DOWNLOAD_MODELS = {size: {"id": f"gemma4-{size}", "repo": f"litert-community/gemma-4-{size.upper()}-it-litert-lm",
+                          "filename": f"gemma-4-{size.upper()}-it.litertlm"} for size in ("e2b", "e4b")}
+
+
+def cli_executable():
+    sibling = Path(sys.executable).with_name("litert-lm.exe" if os.name == "nt" else "litert-lm")
+    executable = str(sibling) if sibling.is_file() else shutil.which("litert-lm")
+    if not executable:
+        raise ValueError("LiteRT-LM이 없습니다. Termux에서 bash mobile.sh setup을 실행하세요.")
+    return executable
+
+
+def terminate_process(proc):
+    if proc is None or proc.poll() is not None:
+        return
+    try:
+        if os.name == "nt":
+            proc.terminate()
+        else:
+            os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                proc.kill()
+            else:
+                os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=3)
+    except ProcessLookupError:
+        pass
+
+
+class DownloadBusy(ValueError):
+    pass
 
 
 def write_json(path, value):
@@ -234,6 +269,13 @@ class Runtime:
         self.error = None
         self.started = time.monotonic()
         self.slots = threading.BoundedSemaphore(2)
+        self.registry = Path.home() / ".litert-lm/models"
+        self.download_job = {"state": "idle", "id": None, "model": None, "error": None}
+        self.download_lines = deque(maxlen=100)
+        self.download_proc = None
+        self.download_thread = None
+        self.cancel_download = threading.Event()
+        self.closing = False
         self.logger = logging.getLogger(f"mobile.{id(self)}")
         self.logger.setLevel(logging.INFO)
         handler = RotatingFileHandler(directory / "runtime.log", maxBytes=2_000_000, backupCount=2, encoding="utf-8")
@@ -259,10 +301,7 @@ class Runtime:
                 raise ValueError("External upstream mode: control the backend in its own terminal")
             if self.proc and self.proc.poll() is None:
                 return
-            sibling = Path(sys.executable).with_name("litert-lm.exe" if os.name == "nt" else "litert-lm")
-            executable = str(sibling) if sibling.is_file() else shutil.which("litert-lm")
-            if not executable:
-                raise ValueError("LiteRT-LM이 없습니다. Termux에서 bash mobile.sh setup을 실행하세요.")
+            executable = cli_executable()
             with socket.socket() as sock:
                 if sock.connect_ex(("127.0.0.1", self.config["upstream_port"])) == 0:
                     raise ValueError("비공개 런타임 포트가 사용 중입니다. settings.json의 upstream_port를 변경하세요.")
@@ -314,7 +353,102 @@ class Runtime:
                     "error": self.error, "external": self.external, "backend": "cpu",
                     "port": self.config["port"], "uptime": int(time.monotonic() - self.started)}
 
+    def model_file(self, size):
+        return self.registry / DOWNLOAD_MODELS[size]["id"] / "model.litertlm"
+
+    def downloads(self):
+        with self.lock:
+            models = []
+            for size, info in DOWNLOAD_MODELS.items():
+                path = self.model_file(size)
+                try:
+                    length = path.stat().st_size if path.is_file() else 0
+                except OSError:
+                    length = 0
+                models.append({"size": size, "id": info["id"], "installed": length > 0, "bytes": length})
+            return {"models": models, "job": dict(self.download_job, logs=list(self.download_lines)),
+                    "free_bytes": shutil.disk_usage(self.directory).free}
+
+    def download_model(self, size, token=""):
+        if not isinstance(size, str) or size not in DOWNLOAD_MODELS:
+            raise ValueError("지원 모델: e2b, e4b")
+        if not isinstance(token, str) or len(token) > 1024 or (token and not re.fullmatch(r"hf_[A-Za-z0-9]+", token)):
+            raise ValueError("Hugging Face 토큰 형식을 확인하세요.")
+        with self.lock:
+            if self.closing:
+                raise ValueError("서버 종료 중입니다.")
+            if self.download_job["state"] in ("downloading", "cancelling") or (self.download_thread and self.download_thread.is_alive()):
+                raise DownloadBusy("다른 모델 다운로드가 진행 중입니다.")
+            self.download_lines.clear()
+            self.cancel_download.clear()
+            self.download_job = {"id": secrets.token_hex(8), "model": size, "state": "downloading", "error": None}
+            path = self.model_file(size)
+            if path.is_file() and path.stat().st_size > 0:
+                self.download_job["state"] = "completed"
+                self.download_lines.append("이미 등록된 모델입니다. 다시 다운로드하지 않습니다.")
+                return self.downloads()
+            self.download_thread = threading.Thread(target=self._download, args=(size, token), daemon=True)
+            self.download_thread.start()
+            return self.downloads()
+
+    def _download(self, size, token):
+        proc = None
+        try:
+            info = DOWNLOAD_MODELS[size]
+            command = [cli_executable(), "import", "--from-huggingface-repo=" + info["repo"], info["filename"], info["id"]]
+            env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", NO_COLOR="1")
+            if token:
+                env["HF_TOKEN"] = token  # Never pass it on the command line or save it.
+            with self.lock:
+                if self.cancel_download.is_set():
+                    self.download_job["state"] = "cancelled"
+                    return
+                proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
+                                        env=env, start_new_session=os.name != "nt")
+                self.download_proc = proc
+            with proc.stdout:
+                for line in proc.stdout:
+                    line = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", line).strip()
+                    for secret in (token, env.get("HF_TOKEN", ""), self.config["api_key"]):
+                        if secret:
+                            line = line.replace(secret, "[숨김]")
+                    if line:
+                        with self.lock:
+                            self.download_lines.append(line[:1500])
+            code = proc.wait()
+            with self.lock:
+                if self.cancel_download.is_set():
+                    self.download_job["state"] = "cancelled"
+                elif code == 0 and self.model_file(size).is_file() and self.model_file(size).stat().st_size > 0:
+                    self.download_job["state"] = "completed"
+                else:
+                    self.download_job.update(state="failed", error=f"모델 등록 실패 (종료 코드 {code}). 아래 로그와 저장 공간·네트워크·모델 접근 권한을 확인하세요.")
+        except (OSError, ValueError):
+            with self.lock:
+                self.download_job.update(state="cancelled" if self.cancel_download.is_set() else "failed",
+                                         error=None if self.cancel_download.is_set() else "다운로드 실행에 실패했습니다. 런타임 설치와 저장 공간을 확인하세요.")
+        finally:
+            terminate_process(proc)
+            with self.lock:
+                self.download_proc = None
+
+    def stop_download(self):
+        with self.lock:
+            if self.download_job["state"] not in ("downloading", "cancelling"):
+                return self.downloads()
+            self.cancel_download.set()
+            self.download_job["state"] = "cancelling"
+            proc = self.download_proc
+        terminate_process(proc)
+        return self.downloads()
+
     def close(self):
+        with self.lock:
+            self.closing = True
+        self.stop_download()
+        if self.download_thread:
+            self.download_thread.join(timeout=10)
         self.stop()
         for handler in self.logger.handlers[:]:
             handler.close()
@@ -418,6 +552,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/status":
             return self.reply(200, self.runtime.status())
+        if self.path == "/api/downloads":
+            return self.reply(200, self.runtime.downloads())
         if self.path == "/api/network":
             try:
                 return self.reply(200, connection_info(self.runtime.config, self.runtime.directory))
@@ -432,6 +568,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             raw = self.body()
+            if self.path == "/api/downloads":
+                payload = json.loads(raw)
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON object required")
+                return self.reply(202, self.runtime.download_model(payload.get("model"), payload.get("hf_token", "")))
+            if self.path == "/api/downloads/cancel":
+                return self.reply(200, self.runtime.stop_download())
             if self.path == "/api/network":
                 with self.runtime.lock:
                     save_addresses(self.runtime.config, self.runtime.directory, json.loads(raw))
@@ -452,6 +595,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/v1/chat/completions" and not isinstance(payload.get("messages"), list):
                 raise ValueError("messages must be a list")
             self.proxy(raw)
+        except DownloadBusy as error:
+            self.reply(409, {"error": {"message": str(error)}})
         except (ValueError, OSError) as error:
             self.reply(400, {"error": {"message": str(error)}})
 
