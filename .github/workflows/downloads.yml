@@ -1,0 +1,33 @@
+name: Publish runnable download kits
+on:
+  push:
+    branches: [main]
+    paths: ['apps/**', 'tools/start_desktop.py', 'tools/package_downloads.py', 'mobile/**', 'AI_JENA/**', 'requirements.txt', '.github/workflows/downloads.yml', 'tests/test_download_kits.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: download-kits
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/bridge.py --check
+      - run: python tools/package_downloads.py
+      - run: python -m unittest discover -s tests -p test_download_kits.py -v
+      - run: bash -n apps/mac/start.command apps/linux/start.sh mobile/Install-Mobile.sh
+      - name: Publish stable direct downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view downloads >/dev/null 2>&1; then
+            gh release create downloads --title "LiteRT-LM downloads" --notes "Desktop source launch kits (Python with Tk required) and Android Termux installer. Model downloads are separate." --target "$GITHUB_SHA"
+          fi
+          gh release upload downloads dist/downloads/* --clobber
